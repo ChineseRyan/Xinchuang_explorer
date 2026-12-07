@@ -32,6 +32,7 @@
 #include <QJsonObject>
 #include <QJsonArray>
 #include <QDBusConnectionInterface>
+#include <QProcess>
 
 using namespace dfmbase;
 
@@ -147,6 +148,7 @@ SettingDialog::SettingDialog(QWidget *parent)
 
     widgetFactory()->registerWidget("checkBoxWithMessage", &SettingDialog::createCheckBoxWithMessage);
     widgetFactory()->registerWidget("pushButton", &SettingDialog::createPushButton);
+    widgetFactory()->registerWidget("defaultManagerCheckBox", &SettingDialog::createDefaultManagerCheckBox);
 
     auto creators = CustomSettingItemRegister::instance()->getCreators();
     auto iter = creators.cbegin();
@@ -305,6 +307,34 @@ QPair<QWidget *, QWidget *> SettingDialog::createPushButton(QObject *opt)
     });
 
     return qMakePair(new QLabel(desc), rightWidget);
+}
+
+QPair<QWidget *, QWidget *> SettingDialog::createDefaultManagerCheckBox(QObject *opt)
+{
+    Q_UNUSED(opt)
+
+    auto checkBox = new QCheckBox(QObject::tr("Use 信创explorer as the default file manager"));
+
+    auto queryDefault = []() {
+        QProcess process;
+        process.start(QStringLiteral("xdg-mime"),
+                      { QStringLiteral("query"), QStringLiteral("default"), QStringLiteral("inode/directory") });
+        if (!process.waitForFinished(2000))
+            return QString();
+        return QString::fromLocal8Bit(process.readAllStandardOutput()).trimmed();
+    };
+
+    checkBox->setChecked(queryDefault() == QStringLiteral("xinchuang-explorer.desktop"));
+    checkBox->setToolTip(QObject::tr("Switch the default folder handler between 信创explorer and the system file manager"));
+
+    QObject::connect(checkBox, &QCheckBox::toggled, checkBox, [](bool checked) {
+        const QString desktop = checked ? QStringLiteral("xinchuang-explorer.desktop")
+                                        : QStringLiteral("dde-file-manager.desktop");
+        QProcess::startDetached(QStringLiteral("xdg-mime"),
+                               { QStringLiteral("default"), desktop, QStringLiteral("inode/directory") });
+    });
+
+    return qMakePair(checkBox, nullptr);
 }
 
 void SettingDialog::mountCheckBoxStateChangedHandle(DSettingsOption *option, int state)

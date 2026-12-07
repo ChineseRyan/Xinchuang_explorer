@@ -17,8 +17,9 @@ JOBS="${JOBS:-$(nproc)}"
 MAINTAINER="${MAINTAINER:-ChineseRyan <lu390943225@gmail.com>}"
 
 ARCH="$(dpkg --print-architecture)"
+MULTIARCH="$(dpkg-architecture -qDEB_HOST_MULTIARCH 2>/dev/null || gcc -print-multiarch)"
 PKG_NAME="xinchuang-explorer"
-LIB_DIR="/usr/lib/${ARCH}-linux-gnu/xinchuang-explorer"
+LIB_DIR="/usr/lib/${MULTIARCH}/xinchuang-explorer"
 PLUGIN_DIR="${LIB_DIR}/plugins"
 
 echo "==> 配置 Release 构建"
@@ -71,6 +72,9 @@ install -m 0644 "$ROOT/src/apps/dde-file-manager/xinchuang-explorer.desktop" \
 install -m 0644 "$ROOT/src/apps/dde-file-manager/assets/icons/xinchuang-explorer.svg" \
     "$PKG/usr/share/icons/hicolor/scalable/apps/"
 
+echo "==> 剥离调试符号"
+find "$PKG" -type f \( -name "*.so*" -o -path "$PKG/usr/bin/*" \) -exec strip --strip-unneeded {} +
+
 echo "==> 生成 DEBIAN 元数据"
 INSTALLED_SIZE="$(du -sk "$PKG" | cut -f1)"
 cat > "$PKG/DEBIAN/control" <<EOF
@@ -81,7 +85,7 @@ Priority: optional
 Architecture: $ARCH
 Maintainer: $MAINTAINER
 Installed-Size: $INSTALLED_SIZE
-Depends: dde-file-manager
+Depends: dde-file-manager, xdg-utils
 Description: 信创explorer - 改进版 UOS 文件管理器
  基于 dde-file-manager 源码的改进版：中键后台标签、侧边栏中键开标签、
  重开关闭的标签、双击空白返回上级、复制路径，以及带实时预览和冲突检测

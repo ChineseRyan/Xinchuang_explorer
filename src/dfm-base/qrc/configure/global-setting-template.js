@@ -27,6 +27,18 @@
                     ]
                 },
                 {
+                    "key": "default_application",
+                    "name": "Default application",
+                    "options": [
+                        {
+                            "key": "set_as_default_file_manager",
+                            "text": "Use 信创explorer as the default file manager",
+                            "type": "defaultManagerCheckBox",
+                            "default": false
+                        }
+                    ]
+                },
+                {
                     "key": "new_tab_windows",
                     "name": "New window and tab",
                     "options": [

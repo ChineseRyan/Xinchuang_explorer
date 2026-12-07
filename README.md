@@ -69,7 +69,19 @@ bash scripts/run-debug.sh
 
 ## 安装
 
-目前没有 deb 安装包，只能从构建目录运行。后续再补充打包与安装说明。
+当前只支持 UOS Desktop 20 x86_64。从源码构建 deb：
+
+```bash
+bash scripts/build-deb.sh
+sudo dpkg -i dist/xinchuang-explorer_0.1.0_amd64.deb
+sudo apt-get -f install   # 如有缺失依赖
+```
+
+安装后从启动器打开「信创explorer」，或运行 `xinchuang-explorer`。
+
+- 与系统自带的文件管理器**并存**，不覆盖系统文件。
+- 设置对话框中可切换是否作为默认文件管理器。
+- 卸载：`sudo dpkg -r xinchuang-explorer`
 
 ## 已知限制
 

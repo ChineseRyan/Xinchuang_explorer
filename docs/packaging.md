@@ -78,6 +78,6 @@ sudo dpkg -r xinchuang-explorer
 
 - [ ] 验证系统翻译在 `applicationName=dde-file-manager` 下能被正确加载
 - [ ] 验证私有 RPATH 下插件与库都能加载
-- [ ] 应用内「设为默认」开关
+- [x] 应用内「设为默认」开关（设置对话框，待实机验证）
 - [ ] Gitee 镜像发布流程
 - [ ] 包签名与 sha256 校验（可选）
