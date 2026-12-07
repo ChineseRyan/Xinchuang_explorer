@@ -73,6 +73,7 @@ public slots:
     void onPreviousTab();
     void onCloseCurrentTab();
     void onReopenClosedTab();
+    void onCopyPath();
     void onCreateNewTab();
     void onCreateNewWindow();
     void onSetCurrentTabIndex(const int index);

@@ -30,9 +30,23 @@
 #include <QVBoxLayout>
 #include <QStackedLayout>
 #include <QKeyEvent>
+#include <QClipboard>
+#include <QGuiApplication>
 
 DFMBASE_USE_NAMESPACE
 using namespace dfmplugin_workspace;
+
+static QString urlToCopyPath(const QUrl &url)
+{
+    if (!url.isLocalFile())
+        return url.toString();
+
+    QString path { url.toLocalFile() };
+    while (path.size() > 1 && path.endsWith('/'))
+        path.chop(1);
+
+    return path;
+}
 
 WorkspaceWidget::WorkspaceWidget(QFrame *parent)
     : AbstractFrame(parent)
@@ -275,6 +289,21 @@ void WorkspaceWidget::onReopenClosedTab()
         return;
 
     openNewTab(closedTabUrls.takeLast(), true);
+}
+
+void WorkspaceWidget::onCopyPath()
+{
+    QStringList paths;
+    if (auto view = dynamic_cast<FileView *>(currentView())) {
+        const QList<QUrl> urls = view->selectedUrlList();
+        for (const QUrl &url : urls)
+            paths.append(urlToCopyPath(url));
+    }
+
+    if (paths.isEmpty())
+        paths.append(urlToCopyPath(currentUrl()));
+
+    QGuiApplication::clipboard()->setText(paths.join('\n'));
 }
 
 void WorkspaceWidget::rememberClosedTab(int index)

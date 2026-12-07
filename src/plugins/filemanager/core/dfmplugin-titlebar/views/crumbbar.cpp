@@ -31,7 +31,6 @@
 #include <QClipboard>
 #include <QPushButton>
 #include <QMouseEvent>
-#include <QShortcut>
 #include <QUrlQuery>
 #include <QTimer>
 
@@ -293,11 +292,6 @@ CrumbBar::CrumbBar(QWidget *parent)
     : QFrame(parent), d(new CrumbBarPrivate(this))
 {
     setFrameShape(QFrame::NoFrame);
-
-    // Ctrl+Shift+C copies the current directory path, matching Windows Explorer.
-    QShortcut *copyPath { new QShortcut(QKeySequence("Ctrl+Shift+C"), this) };
-    copyPath->setContext(Qt::WindowShortcut);
-    connect(copyPath, &QShortcut::activated, this, [this] { d->writeUrlToClipboard(lastUrl()); });
 }
 
 CrumbBar::~CrumbBar()
@@ -445,7 +439,6 @@ void CrumbBar::onCustomContextMenu(const QPoint &point)
 
 void CrumbBar::onUrlChanged(const QUrl &url)
 {
-    d->lastUrl = url;
     d->updateController(url);
 
     if (d->crumbController)
