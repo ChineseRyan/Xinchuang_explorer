@@ -186,16 +186,9 @@ void RenameBar::onAddOperationChanged(const int &index) noexcept
 
     d->addOperation = static_cast<RenameBarPrivate::AddOperation>(index);
 
-    const bool removeOperation { d->addOperation == RenameBarPrivate::AddOperation::kRemovePrefix
-                                 || d->addOperation == RenameBarPrivate::AddOperation::kRemoveSuffix };
     const bool insertOperation { d->addOperation == RenameBarPrivate::AddOperation::kInsert };
     d->insertPosLabel->setVisible(insertOperation);
     d->insertPosEdit->setVisible(insertOperation);
-
-    QLineEdit *lineEdit { std::get<1>(d->addOperatorItems) };
-    lineEdit->setValidator(removeOperation ? d->countValidator : nullptr);
-    lineEdit->setPlaceholderText(removeOperation ? tr("字符数") : tr("Required"));
-    std::get<0>(d->addOperatorItems)->setText(removeOperation ? tr("字符数") : tr("文本"));
 
     d->updatePreview();
 }

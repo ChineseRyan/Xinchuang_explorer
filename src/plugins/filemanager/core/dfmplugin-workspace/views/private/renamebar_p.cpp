@@ -129,7 +129,7 @@ void RenameBarPrivate::setUIParameters()
     comboBox = std::get<3>(addOperatorItems);
     label->setText(QObject::tr("方式"));
     comboBox->addItems(QList<QString> { QObject::tr("加前缀"), QObject::tr("加后缀"),
-                                       QObject::tr("插入文本"), QObject::tr("减前缀"), QObject::tr("减后缀") });
+                                       QObject::tr("插入文本") });
     label->setBuddy(comboBox);
 
     insertPosLabel->setText(QObject::tr("位置"));
@@ -141,8 +141,6 @@ void RenameBarPrivate::setUIParameters()
     insertPosLabel->setBuddy(insertPosEdit);
     insertPosLabel->hide();
     insertPosEdit->hide();
-
-    countValidator = new QRegExpValidator { QRegExp { QString { "[0-9]+" } }, q_ptr };
 
     label = std::get<0>(customOPeratorItems);
     label->setObjectName(QString { "RenameBarLabel" });
@@ -382,16 +380,6 @@ QString RenameBarPrivate::buildNewName(const QString &oldName, bool isDir, int i
             const int pos { qBound(0, insertPosEdit->text().toInt(), base.size()) };
             newBase = base;
             newBase.insert(pos, text);
-            break;
-        }
-        case AddOperation::kRemovePrefix: {
-            const int count { text.toInt() };
-            newBase = base.mid(qMin(count, base.size()));
-            break;
-        }
-        case AddOperation::kRemoveSuffix: {
-            const int count { text.toInt() };
-            newBase = base.left(qMax(0, base.size() - count));
             break;
         }
         }

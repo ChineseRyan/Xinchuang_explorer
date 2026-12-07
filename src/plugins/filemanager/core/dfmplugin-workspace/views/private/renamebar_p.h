@@ -64,9 +64,7 @@ public:
     enum class AddOperation : uint8_t {
         kAddPrefix = 0,
         kAddSuffix,
-        kInsert,
-        kRemovePrefix,
-        kRemoveSuffix
+        kInsert
     };
 
     enum class NumberPosition : uint8_t {
@@ -114,7 +112,6 @@ public:
     DTuple<QLabel *, QLineEdit *, QLabel *, QLineEdit *, QLabel *> customOPeratorItems {};
     QPair<QHBoxLayout *, QFrame *> frameForLayoutCustomArea {};
     QRegExpValidator *validator { nullptr };
-    QRegExpValidator *countValidator { nullptr };
     QLabel *stepLabel { nullptr };
     QLineEdit *stepEdit { nullptr };
     QLabel *digitsLabel { nullptr };
