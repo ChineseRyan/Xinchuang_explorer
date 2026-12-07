@@ -25,7 +25,6 @@ class QRegExpValidator;
 class QPushButton;
 class QCheckBox;
 class QTableWidget;
-class QSpinBox;
 QT_END_NAMESPACE
 
 DWIDGET_USE_NAMESPACE
@@ -110,7 +109,7 @@ public:
     DTuple<QLabel *, QLineEdit *, QLabel *, QComboBox *> addOperatorItems {};
     QPair<QHBoxLayout *, QFrame *> frameForLayoutAddArea {};
     QLabel *insertPosLabel { nullptr };
-    QSpinBox *insertPosSpin { nullptr };
+    QLineEdit *insertPosEdit { nullptr };
 
     DTuple<QLabel *, QLineEdit *, QLabel *, QLineEdit *, QLabel *> customOPeratorItems {};
     QPair<QHBoxLayout *, QFrame *> frameForLayoutCustomArea {};

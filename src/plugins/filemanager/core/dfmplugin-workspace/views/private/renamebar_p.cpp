@@ -13,7 +13,6 @@
 #include <QLineEdit>
 #include <QPushButton>
 #include <QCheckBox>
-#include <QSpinBox>
 #include <QTableWidget>
 #include <QHeaderView>
 #include <QFileInfo>
@@ -75,7 +74,7 @@ void RenameBarPrivate::initUI()
     addOperatorItems = std::make_tuple(new QLabel, new QLineEdit, new QLabel, new QComboBox);
     frameForLayoutAddArea = QPair<QHBoxLayout *, QFrame *> { new QHBoxLayout, new QFrame };
     insertPosLabel = new QLabel;
-    insertPosSpin = new QSpinBox;
+    insertPosEdit = new QLineEdit;
 
     customOPeratorItems = std::make_tuple(new QLabel, new QLineEdit, new QLabel, new QLineEdit, new QLabel);
     frameForLayoutCustomArea = QPair<QHBoxLayout *, QFrame *> { new QHBoxLayout, new QFrame };
@@ -123,7 +122,6 @@ void RenameBarPrivate::setUIParameters()
     lineEdit = std::get<1>(addOperatorItems);
     label->setText(QObject::tr("文本"));
     lineEdit->setMinimumWidth(120);
-    lineEdit->setPlaceholderText(QObject::tr("Required"));
     label->setBuddy(lineEdit);
 
     label = std::get<2>(addOperatorItems);
@@ -136,13 +134,13 @@ void RenameBarPrivate::setUIParameters()
 
     insertPosLabel->setText(QObject::tr("位置"));
     insertPosLabel->setObjectName(QString { "RenameBarLabel" });
-    insertPosSpin->setRange(0, 9999);
-    insertPosSpin->setFixedWidth(80);
-    insertPosSpin->setSpecialValueText(QObject::tr("开头"));
-    insertPosSpin->setToolTip(QObject::tr("在第 N 个字符后插入；0 表示文件开头"));
-    insertPosLabel->setBuddy(insertPosSpin);
+    insertPosEdit->setFixedWidth(60);
+    insertPosEdit->setValidator(new QRegExpValidator { QRegExp { QString { "[0-9]+" } }, insertPosEdit });
+    insertPosEdit->setPlaceholderText(QString { "0" });
+    insertPosEdit->setToolTip(QObject::tr("在第 N 个字符后插入；0 表示文件开头"));
+    insertPosLabel->setBuddy(insertPosEdit);
     insertPosLabel->hide();
-    insertPosSpin->hide();
+    insertPosEdit->hide();
 
     countValidator = new QRegExpValidator { QRegExp { QString { "[0-9]+" } }, q_ptr };
 
@@ -245,12 +243,12 @@ void RenameBarPrivate::layoutItems() noexcept
     hBoxLayout->addWidget(std::get<2>(addOperatorItems));
     hBoxLayout->addWidget(std::get<3>(addOperatorItems));
     hBoxLayout->addSpacing(20);
-    hBoxLayout->addWidget(insertPosLabel);
-    hBoxLayout->addWidget(insertPosSpin);
-    hBoxLayout->addSpacing(20);
     hBoxLayout->addWidget(std::get<0>(addOperatorItems));
     hBoxLayout->setSpacing(5);
     hBoxLayout->addWidget(std::get<1>(addOperatorItems));
+    hBoxLayout->addSpacing(20);
+    hBoxLayout->addWidget(insertPosLabel);
+    hBoxLayout->addWidget(insertPosEdit);
     hBoxLayout->addSpacing(20);
     hBoxLayout->addStretch();
     frame->setLayout(hBoxLayout);
@@ -381,7 +379,7 @@ QString RenameBarPrivate::buildNewName(const QString &oldName, bool isDir, int i
             newBase = base + text;
             break;
         case AddOperation::kInsert: {
-            const int pos { qBound(0, insertPosSpin->value(), base.size()) };
+            const int pos { qBound(0, insertPosEdit->text().toInt(), base.size()) };
             newBase = base;
             newBase.insert(pos, text);
             break;
