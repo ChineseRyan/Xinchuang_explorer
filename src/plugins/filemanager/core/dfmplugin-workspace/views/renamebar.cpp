@@ -26,8 +26,8 @@ using namespace dfmplugin_workspace;
 RenameBar::RenameBar(QWidget *parent)
     : QFrame(parent), d(new RenameBarPrivate(this))
 {
-    setMinimumHeight(44);
-    setMinimumWidth(900);
+    setMinimumHeight(300);
+    setMinimumWidth(600);
     initConnect();
 }
 

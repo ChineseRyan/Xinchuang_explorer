@@ -18,6 +18,8 @@
 #include <QFileInfo>
 #include <QRegularExpression>
 #include <QColor>
+#include <QSplitter>
+#include <QWidget>
 
 #include <DGuiApplicationHelper>
 #include <dtkwidget_global.h>
@@ -98,7 +100,7 @@ void RenameBarPrivate::setUIParameters()
     QLineEdit *lineEdit { std::get<1>(replaceOperatorItems) };
 
     label->setText(QObject::tr("Find"));
-    lineEdit->setFixedWidth(180);
+    lineEdit->setMinimumWidth(120);
     label->setObjectName(QString { "RenameBarLabel" });
     lineEdit->setPlaceholderText(QObject::tr("Required"));
     label->setBuddy(lineEdit);
@@ -107,7 +109,7 @@ void RenameBarPrivate::setUIParameters()
     label->setObjectName(QString { "RenameBarLabel" });
     lineEdit = std::get<3>(replaceOperatorItems);
     label->setText(QObject::tr("Replace"));
-    lineEdit->setFixedWidth(180);
+    lineEdit->setMinimumWidth(120);
     lineEdit->setPlaceholderText(QObject::tr("Optional"));
     label->setBuddy(lineEdit);
 
@@ -117,6 +119,7 @@ void RenameBarPrivate::setUIParameters()
     label->setObjectName(QString { "RenameBarLabel" });
     lineEdit = std::get<1>(addOperatorItems);
     label->setText(QObject::tr("操作"));
+    lineEdit->setMinimumWidth(120);
     lineEdit->setPlaceholderText(QObject::tr("Required"));
     label->setBuddy(lineEdit);
 
@@ -134,6 +137,7 @@ void RenameBarPrivate::setUIParameters()
     label->setObjectName(QString { "RenameBarLabel" });
     lineEdit = std::get<1>(customOPeratorItems);
     label->setText(QObject::tr("File name"));
+    lineEdit->setMinimumWidth(100);
     lineEdit->setPlaceholderText(QObject::tr("留空则保留原名"));
     label->setBuddy(lineEdit);
 
@@ -143,6 +147,7 @@ void RenameBarPrivate::setUIParameters()
     label->setText(QObject::tr("Start at"));
     lineEdit->setPlaceholderText(QObject::tr("Required"));
     lineEdit->setText(QString { "1" });
+    lineEdit->setFixedWidth(60);
 
     QRegExp regStr { QString { "[0-9]+" } };
     validator = new QRegExpValidator { regStr, lineEdit };
@@ -168,6 +173,7 @@ void RenameBarPrivate::setUIParameters()
     positionLabel->setText(QObject::tr("位置"));
     positionLabel->setObjectName(QString { "RenameBarLabel" });
     positionCombo->addItems(QList<QString> { QObject::tr("名称后"), QObject::tr("名称前") });
+    positionCombo->setFixedWidth(80);
 
     QPushButton *button { std::get<0>(buttonsArea) };
     button->setText(QObject::tr("Cancel", "button"));
@@ -193,7 +199,7 @@ void RenameBarPrivate::setUIParameters()
     previewTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
     previewTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
     previewTable->horizontalHeader()->setSectionResizeMode(3, QHeaderView::ResizeToContents);
-    previewTable->setFixedHeight(140);
+    previewTable->setMinimumHeight(120);
 }
 
 void RenameBarPrivate::layoutItems() noexcept
@@ -258,7 +264,6 @@ void RenameBarPrivate::layoutItems() noexcept
     hBoxLayout->setSpacing(0);
     hBoxLayout->setMargin(0);
     frame = std::get<3>(buttonsArea);
-    hBoxLayout->addSpacing(30);
     hBoxLayout->addWidget(undoBtn);
     hBoxLayout->addSpacing(10);
     hBoxLayout->addWidget(std::get<0>(buttonsArea));
@@ -267,19 +272,33 @@ void RenameBarPrivate::layoutItems() noexcept
     hBoxLayout->setContentsMargins(0, 0, 0, 0);
     frame->setLayout(hBoxLayout);
 
+    // header row: mode selector + actions
     mainLayout->addWidget(comboBox);
-    mainLayout->addSpacing(20);
-    mainLayout->addWidget(stackWidget);
     mainLayout->addStretch(0);
     mainLayout->addWidget(frame);
 
-    outerLayout->addLayout(mainLayout);
-    outerLayout->addWidget(statusLabel);
-    outerLayout->addWidget(previewTable);
+    // controls: header + rule area + status
+    QWidget *controls = new QWidget;
+    QVBoxLayout *controlsLayout = new QVBoxLayout(controls);
+    controlsLayout->setContentsMargins(0, 0, 0, 0);
+    controlsLayout->setSpacing(6);
+    controlsLayout->addLayout(mainLayout);
+    controlsLayout->addWidget(stackWidget);
+    controlsLayout->addWidget(statusLabel);
 
+    // preview is resizable by dragging the splitter handle
+    QSplitter *splitter = new QSplitter(Qt::Vertical);
+    splitter->setChildrenCollapsible(false);
+    splitter->addWidget(controls);
+    splitter->addWidget(previewTable);
+    splitter->setStretchFactor(0, 0);
+    splitter->setStretchFactor(1, 1);
+    splitter->setSizes(QList<int> { 120, 180 });
+
+    outerLayout->addWidget(splitter);
     stackWidget->setCurrentIndex(0);
 
-    q_ptr->setSizePolicy(QSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum));
+    q_ptr->setSizePolicy(QSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred));
     q_ptr->setLayout(outerLayout);
 }
 
