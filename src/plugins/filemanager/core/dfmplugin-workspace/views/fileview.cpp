@@ -1382,6 +1382,17 @@ void FileView::mousePressEvent(QMouseEvent *event)
     }
 }
 
+void FileView::mouseDoubleClickEvent(QMouseEvent *event)
+{
+    if (event->button() == Qt::LeftButton && !indexAt(event->pos()).isValid()) {
+        cdUp();
+        event->accept();
+        return;
+    }
+
+    DListView::mouseDoubleClickEvent(event);
+}
+
 void FileView::mouseMoveEvent(QMouseEvent *event)
 {
     if (d->pressedStartWithExpand)

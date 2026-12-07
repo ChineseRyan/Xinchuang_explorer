@@ -230,6 +230,7 @@ void WorkspaceWidget::onCloseCurrentTab()
         return;
     }
 
+    rememberClosedTab(tabBar->getCurrentIndex());
     tabBar->removeTab(tabBar->getCurrentIndex());
 }
 
@@ -264,7 +265,32 @@ void WorkspaceWidget::onCurrentTabChanged(int tabIndex)
 
 void WorkspaceWidget::onRequestCloseTab(const int index, const bool &remainState)
 {
+    rememberClosedTab(index);
     tabBar->removeTab(index, remainState);
+}
+
+void WorkspaceWidget::onReopenClosedTab()
+{
+    if (closedTabUrls.isEmpty())
+        return;
+
+    openNewTab(closedTabUrls.takeLast(), true);
+}
+
+void WorkspaceWidget::rememberClosedTab(int index)
+{
+    Tab *tab = tabBar->tabAt(index);
+    if (!tab)
+        return;
+
+    const QUrl &url = tab->getCurrentUrl();
+    if (!url.isValid())
+        return;
+
+    closedTabUrls.removeAll(url);
+    closedTabUrls.append(url);
+    while (closedTabUrls.size() > 10)
+        closedTabUrls.removeFirst();
 }
 
 void WorkspaceWidget::onTabAddableChanged(bool addable)

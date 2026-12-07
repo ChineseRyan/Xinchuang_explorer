@@ -72,6 +72,7 @@ public slots:
     void onNextTab();
     void onPreviousTab();
     void onCloseCurrentTab();
+    void onReopenClosedTab();
     void onCreateNewTab();
     void onCreateNewWindow();
     void onSetCurrentTabIndex(const int index);
@@ -91,8 +92,10 @@ private:
     void initViewLayout();
     void initCustomTopWidgets(const QUrl &url);
     void setCurrentView(const QUrl &url);
+    void rememberClosedTab(int index);
 
     QUrl workspaceUrl;
+    QList<QUrl> closedTabUrls;
     QHBoxLayout *tabBarLayout { nullptr };
     QVBoxLayout *widgetLayout { nullptr };
     QStackedLayout *viewStackLayout { nullptr };

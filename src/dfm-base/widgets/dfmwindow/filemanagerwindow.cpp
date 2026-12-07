@@ -121,6 +121,9 @@ bool FileManagerWindowPrivate::processKeyPressEvent(QKeyEvent *event)
         } else if (event->key() == Qt::Key_Backtab) {
             emit q->reqActivatePreviousTab();
             return true;
+        } else if (event->key() == Qt::Key_T) {
+            emit q->reqReopenClosedTab();
+            return true;
         }
         break;
     }
