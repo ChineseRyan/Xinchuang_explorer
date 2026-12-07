@@ -419,6 +419,21 @@ void FileOperatorHelper::renameFilesByCustom(const QWidget *sender, const QList<
                                  false);
 }
 
+void FileOperatorHelper::renameFilesByPlan(const QWidget *sender, const QList<QUrl> &sources, const QList<QUrl> &targets)
+{
+    if (sources.isEmpty() || sources.size() != targets.size())
+        return;
+
+    QStringList sourceStrs, targetStrs;
+    for (const QUrl &url : sources)
+        sourceStrs.append(url.toString());
+    for (const QUrl &url : targets)
+        targetStrs.append(url.toString());
+
+    auto windowId = WorkspaceHelper::instance()->windowId(sender);
+    dpfSignalDispatcher->publish(GlobalEventType::kRenameFiles, windowId, sourceStrs, targetStrs);
+}
+
 void FileOperatorHelper::redoFiles(const FileView *view)
 {
     fmInfo() << "Undo files in the directory: " << view->rootUrl();

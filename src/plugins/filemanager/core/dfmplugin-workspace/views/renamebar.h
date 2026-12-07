@@ -24,6 +24,8 @@ public:
 
     void storeUrlList(const QList<QUrl> &list) noexcept;
 
+    QList<QUrl> getSelectFiles();
+
 public Q_SLOTS:
     void setVisible(bool visible) override;
 
@@ -41,7 +43,9 @@ private slots:
     void onReplaceOperatorFileNameChanged(const QString &text) noexcept;
     void onReplaceOperatorDestNameChanged(const QString &textChanged) noexcept;
     void onAddOperatorAddedContentChanged(const QString &text) noexcept;
-    void onAddTextPatternChanged(const int &index) noexcept;
+    void onAddOperationChanged(const int &index) noexcept;
+    void onPreviewDataChanged();
+    void onUndoClicked();
     void onCustomOperatorFileNameChanged() noexcept;
     void onCustomOperatorSNNumberChanged();
     void eventDispatcher();
@@ -54,7 +58,6 @@ protected:
 
 private:
     void initConnect();
-    QList<QUrl> getSelectFiles();
 
 private:
     QSharedPointer<RenameBarPrivate> d { nullptr };

@@ -188,6 +188,11 @@ void FileOperations::initEventHandle()
                                                                                      const QPair<QString, AbstractJobHandler::FileNameAddFlag>,
                                                                                      const QVariant,
                                                                                      AbstractJobHandler::OperatorCallback)>(&FileOperationsEventReceiver::handleOperationRenameFiles));
+    dpfSignalDispatcher->subscribe(GlobalEventType::kRenameFiles,
+                                   FileOperationsEventReceiver::instance(),
+                                   static_cast<void (FileOperationsEventReceiver::*)(const quint64,
+                                                                                     const QStringList &,
+                                                                                     const QStringList &)>(&FileOperationsEventReceiver::handleOperationRenameFiles));
 
     dpfSignalDispatcher->subscribe(GlobalEventType::kMkdir,
                                    FileOperationsEventReceiver::instance(),

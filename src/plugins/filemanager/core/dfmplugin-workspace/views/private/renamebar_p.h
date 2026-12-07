@@ -9,24 +9,37 @@
 
 #include <QPair>
 #include <QUrl>
+#include <QVector>
 #include <DSuggestButton>
 #include <tuple>
 
 QT_BEGIN_NAMESPACE
 class QLabel;
 class QHBoxLayout;
+class QVBoxLayout;
 class QComboBox;
 class QStackedWidget;
 class QLineEdit;
 class QFrame;
 class QRegExpValidator;
 class QPushButton;
+class QCheckBox;
+class QTableWidget;
 QT_END_NAMESPACE
 
 DWIDGET_USE_NAMESPACE
 
 namespace dfmplugin_workspace {
 class RenameBar;
+
+struct RenamePreviewEntry
+{
+    QUrl url;
+    QString oldName;
+    QString newName;
+    QString error;
+    bool changed { false };
+};
 
 class RenameBarPrivate : public QObject
 {
@@ -48,6 +61,18 @@ public:
         kAfter = 1
     };
 
+    enum class AddOperation : uint8_t {
+        kAddPrefix = 0,
+        kAddSuffix,
+        kRemovePrefix,
+        kRemoveSuffix
+    };
+
+    enum class NumberPosition : uint8_t {
+        kAfter = 0,
+        kBefore
+    };
+
 public:
     explicit RenameBarPrivate(RenameBar *const qPtr);
     ~RenameBarPrivate() = default;
@@ -60,8 +85,13 @@ public:
     QString filteringText(const QString &text);
     void updateLineEditText(QLineEdit *lineEdit, const QString &defaultValue = "");
 
+    void updatePreview();
+    void fillPreviewTable();
+    QString buildNewName(const QString &oldName, bool isDir, int index, QString *error);
+
     RenameBar *q_ptr { nullptr };
 
+    QVBoxLayout *outerLayout { nullptr };
     QHBoxLayout *mainLayout { nullptr };
     QComboBox *comboBox { nullptr };
     QStackedWidget *stackWidget { nullptr };
@@ -69,9 +99,11 @@ public:
     RenamePattern currentPattern { RenamePattern::kReplace };   //###: this number record current pattern.
     QList<QUrl> urlList {};   //###: this list stores the url of file which is waiting to be modified!
     AddTextFlags flag { AddTextFlags::kBefore };   //###: the loacation of text should be added.
+    AddOperation addOperation { AddOperation::kAddPrefix };
 
     DTuple<QLabel *, QLineEdit *, QLabel *, QLineEdit *> replaceOperatorItems {};
     QPair<QHBoxLayout *, QFrame *> frameForLayoutReplaceArea {};
+    QCheckBox *regexCheckBox { nullptr };
 
     DTuple<QLabel *, QLineEdit *, QLabel *, QComboBox *> addOperatorItems {};
     QPair<QHBoxLayout *, QFrame *> frameForLayoutAddArea {};
@@ -79,8 +111,20 @@ public:
     DTuple<QLabel *, QLineEdit *, QLabel *, QLineEdit *, QLabel *> customOPeratorItems {};
     QPair<QHBoxLayout *, QFrame *> frameForLayoutCustomArea {};
     QRegExpValidator *validator { nullptr };
+    QRegExpValidator *countValidator { nullptr };
+    QLabel *stepLabel { nullptr };
+    QLineEdit *stepEdit { nullptr };
+    QLabel *digitsLabel { nullptr };
+    QLineEdit *digitsEdit { nullptr };
+    QLabel *positionLabel { nullptr };
+    QComboBox *positionCombo { nullptr };
 
     DTuple<QPushButton *, QPushButton *, QHBoxLayout *, QFrame *> buttonsArea {};
+    QPushButton *undoBtn { nullptr };
+
+    QLabel *statusLabel { nullptr };
+    QTableWidget *previewTable { nullptr };
+    QVector<RenamePreviewEntry> previewEntries;
 
     DSuggestButton *renameBtn { nullptr };
     bool connectInitOnce { false };

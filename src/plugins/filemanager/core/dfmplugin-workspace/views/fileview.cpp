@@ -1294,17 +1294,7 @@ void FileView::mousePressEvent(QMouseEvent *event)
         break;
     }
     case Qt::LeftButton: {
-        // Ctrl is reserved for multi-selection (needed by batch rename).
-        // Ctrl+Shift+click keeps the browser-like "open in new window" gesture.
-        if (WindowUtils::keyCtrlIsPressed() && WindowUtils::keyShiftIsPressed()) {
-            const QModelIndex &index = indexAt(event->pos());
-            if (index.isValid() && index.data(ItemRoles::kItemFileIsDirRole).toBool()) {
-                const QUrl &url = index.data(ItemRoles::kItemUrlRole).toUrl();
-                WorkspaceHelper::instance()->actionNewWindow({ url });
-                return;
-            }
-        }
-
+        // Ctrl / Ctrl+Shift are reserved for standard multi-selection (batch rename needs it).
         if (dragDropMode() != NoDragDrop) {
             setDragDropMode(DragDrop);
         }

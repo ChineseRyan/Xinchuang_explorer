@@ -15,6 +15,10 @@
 #include <QStackedWidget>
 #include <QApplication>
 #include <QKeyEvent>
+#include <QCheckBox>
+#include <QFileInfo>
+#include <QLabel>
+#include <QTableWidget>
 
 DFMBASE_USE_NAMESPACE
 using namespace dfmplugin_workspace;
@@ -52,6 +56,14 @@ void RenameBar::reset() noexcept
     d->comboBox->setCurrentIndex(0);
     d->stackWidget->setCurrentIndex(0);
     std::get<3>(d->addOperatorItems)->setCurrentIndex(0);
+
+    d->regexCheckBox->setChecked(false);
+    d->stepEdit->setText(QString { "1" });
+    d->digitsEdit->setText(QString { "0" });
+    d->positionCombo->setCurrentIndex(0);
+    d->previewEntries.clear();
+    d->previewTable->setRowCount(0);
+    d->statusLabel->clear();
 }
 
 void RenameBar::storeUrlList(const QList<QUrl> &list) noexcept
@@ -79,6 +91,8 @@ void RenameBar::setVisible(bool visible)
         QLineEdit *lineEdit { std::get<1>(d->replaceOperatorItems) };
         if (lineEdit)
             lineEdit->setFocus();
+
+        d->updatePreview();
     }
 
     return QFrame::setVisible(visible);
@@ -127,6 +141,7 @@ void RenameBar::onRenamePatternChanged(const int &index) noexcept
 
     ///###: here, call a slot, this function will set focus of QLineEdit in current mode.
     this->onVisibleChanged(true);
+    d->updatePreview();
 }
 
 void RenameBar::onReplaceOperatorFileNameChanged(const QString &text) noexcept
@@ -134,18 +149,11 @@ void RenameBar::onReplaceOperatorFileNameChanged(const QString &text) noexcept
     Q_D(RenameBar);
 
     QLineEdit *lineEdit { std::get<1>(d->replaceOperatorItems) };
-    d->updateLineEditText(lineEdit);
+    if (!d->regexCheckBox->isChecked())
+        d->updateLineEditText(lineEdit);
 
-    if (text.isEmpty()) {
-        d->renameButtonStates[0] = false;   //###: record the states of rename button
-
-        d->setRenameBtnStatus(false);
-        return;
-    }
-
-    d->renameButtonStates[0] = true;   //###: record the states of rename button
-
-    d->setRenameBtnStatus(true);
+    d->renameButtonStates[0] = !text.isEmpty();
+    d->updatePreview();
 }
 
 void RenameBar::onReplaceOperatorDestNameChanged(const QString &textChanged) noexcept
@@ -154,7 +162,10 @@ void RenameBar::onReplaceOperatorDestNameChanged(const QString &textChanged) noe
     Q_D(RenameBar);
 
     QLineEdit *lineEdit { std::get<3>(d->replaceOperatorItems) };
-    d->updateLineEditText(lineEdit);
+    if (!d->regexCheckBox->isChecked())
+        d->updateLineEditText(lineEdit);
+
+    d->updatePreview();
 }
 
 void RenameBar::onAddOperatorAddedContentChanged(const QString &text) noexcept
@@ -164,28 +175,23 @@ void RenameBar::onAddOperatorAddedContentChanged(const QString &text) noexcept
     QLineEdit *lineEdit { std::get<1>(d->addOperatorItems) };
     d->updateLineEditText(lineEdit);
 
-    if (text.isEmpty()) {
-        d->renameButtonStates[1] = false;
-
-        d->setRenameBtnStatus(false);
-        return;
-    }
-
-    d->renameButtonStates[1] = true;
-
-    d->setRenameBtnStatus(true);
+    d->renameButtonStates[1] = !text.isEmpty();
+    d->updatePreview();
 }
 
-void RenameBar::onAddTextPatternChanged(const int &index) noexcept
+void RenameBar::onAddOperationChanged(const int &index) noexcept
 {
     Q_D(RenameBar);
 
-    using AddTextFlags = RenameBarPrivate::AddTextFlags;
+    d->addOperation = static_cast<RenameBarPrivate::AddOperation>(index);
 
-    d->flag = (index == 0 ? AddTextFlags::kBefore : AddTextFlags::kAfter);
+    const bool removeOperation { d->addOperation == RenameBarPrivate::AddOperation::kRemovePrefix
+                                 || d->addOperation == RenameBarPrivate::AddOperation::kRemoveSuffix };
+    QLineEdit *lineEdit { std::get<1>(d->addOperatorItems) };
+    lineEdit->setValidator(removeOperation ? d->countValidator : nullptr);
+    lineEdit->setPlaceholderText(removeOperation ? tr("字符数") : tr("Required"));
 
-    ///###: here, call a slot, this function will set focus of QLineEdit in current mode.
-    this->onVisibleChanged(true);
+    d->updatePreview();
 }
 
 void RenameBar::onCustomOperatorFileNameChanged() noexcept
@@ -214,6 +220,8 @@ void RenameBar::onCustomOperatorFileNameChanged() noexcept
             d->setRenameBtnStatus(true);
         }
     }
+
+    d->updatePreview();
 }
 
 void RenameBar::onCustomOperatorSNNumberChanged()
@@ -250,40 +258,54 @@ void RenameBar::onCustomOperatorSNNumberChanged()
             lineEditForSNNumber->setText(QString { "1" });
         }
     }
+
+    d->updatePreview();
 }
 
 void RenameBar::eventDispatcher()
 {
     Q_D(RenameBar);
 
-    QList<QUrl> urls = getSelectFiles();
+    d->updatePreview();
 
-    using RenamePattern = RenameBarPrivate::RenamePattern;
+    QList<QUrl> sources;
+    QList<QUrl> targets;
+    for (const RenamePreviewEntry &entry : d->previewEntries) {
+        if (!entry.error.isEmpty() || !entry.changed)
+            continue;
 
-    if (d->currentPattern == RenamePattern::kReplace) {
-        QString forFindingStr { std::get<1>(d->replaceOperatorItems)->text() };
-        QString forReplaceStr { std::get<3>(d->replaceOperatorItems)->text() };
-        QPair<QString, QString> pair { forFindingStr, forReplaceStr };
-
-        FileOperatorHelperIns->renameFilesByReplace(parentWidget(), urls, pair);
-    } else if (d->currentPattern == RenamePattern::kAdd) {
-        QString forAddingStr { std::get<1>(d->addOperatorItems)->text() };
-        QPair<QString, AbstractJobHandler::FileNameAddFlag> pair { forAddingStr, static_cast<AbstractJobHandler::FileNameAddFlag>(d->flag) };
-
-        FileOperatorHelperIns->renameFilesByAdd(parentWidget(), urls, pair);
-    } else if (d->currentPattern == RenamePattern::kCustom) {
-        QString forCustomStr { std::get<1>(d->customOPeratorItems)->text() };
-        QString numberStr { std::get<3>(d->customOPeratorItems)->text() };
-        QPair<QString, QString> pair { forCustomStr, numberStr };
-
-        FileOperatorHelperIns->renameFilesByCustom(parentWidget(), urls, pair);
+        const QFileInfo info { entry.url.toLocalFile() };
+        sources.append(entry.url);
+        targets.append(QUrl::fromLocalFile(info.absolutePath() + QLatin1Char('/') + entry.newName));
     }
+
+    if (sources.isEmpty() || sources.size() != targets.size())
+        return;
+
+    FileOperatorHelperIns->renameFilesByPlan(parentWidget(), sources, targets);
 
     setVisible(false);
     reset();
 
     if (parentWidget())
         parentWidget()->setFocus();
+}
+
+void RenameBar::onPreviewDataChanged()
+{
+    Q_D(RenameBar);
+    d->updatePreview();
+}
+
+void RenameBar::onUndoClicked()
+{
+    auto widget = qobject_cast<WorkspaceWidget *>(parentWidget());
+    if (!widget)
+        return;
+
+    auto view = dynamic_cast<FileView *>(widget->currentView());
+    if (view)
+        FileOperatorHelperIns->undoFiles(view);
 }
 
 void RenameBar::hideRenameBar()
@@ -299,8 +321,13 @@ void RenameBar::onSelectUrlChanged(const QList<QUrl> &urls)
     if (!isVisible())
         return;
 
-    if (urls.isEmpty())
+    if (urls.isEmpty()) {
         emit clickCancelButton();
+        return;
+    }
+
+    Q_D(RenameBar);
+    d->updatePreview();
 }
 
 void RenameBar::initConnect()
@@ -317,7 +344,13 @@ void RenameBar::initConnect()
     QObject::connect(std::get<1>(d->addOperatorItems), &QLineEdit::textChanged, this, &RenameBar::onAddOperatorAddedContentChanged);
 
     QObject::connect(d->renameBtn, &DSuggestButton::clicked, this, &RenameBar::eventDispatcher);
-    QObject::connect(std::get<3>(d->addOperatorItems), static_cast<funcType>(&QComboBox::currentIndexChanged), this, &RenameBar::onAddTextPatternChanged);
+    QObject::connect(std::get<3>(d->addOperatorItems), static_cast<funcType>(&QComboBox::currentIndexChanged), this, &RenameBar::onAddOperationChanged);
+
+    QObject::connect(d->regexCheckBox, &QCheckBox::toggled, this, &RenameBar::onPreviewDataChanged);
+    QObject::connect(d->stepEdit, &QLineEdit::textChanged, this, &RenameBar::onPreviewDataChanged);
+    QObject::connect(d->digitsEdit, &QLineEdit::textChanged, this, &RenameBar::onPreviewDataChanged);
+    QObject::connect(d->positionCombo, static_cast<funcType>(&QComboBox::currentIndexChanged), this, &RenameBar::onPreviewDataChanged);
+    QObject::connect(d->undoBtn, &QPushButton::clicked, this, &RenameBar::onUndoClicked);
 
     QObject::connect(std::get<1>(d->customOPeratorItems), &QLineEdit::textChanged, this, &RenameBar::onCustomOperatorFileNameChanged);
     QObject::connect(std::get<3>(d->customOPeratorItems), &QLineEdit::textChanged, this, &RenameBar::onCustomOperatorSNNumberChanged);

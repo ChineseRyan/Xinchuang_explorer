@@ -121,6 +121,9 @@ public slots:
                                     const QPair<QString, DFMBASE_NAMESPACE::AbstractJobHandler::FileNameAddFlag> pair,
                                     const QVariant custom,
                                     DFMBASE_NAMESPACE::AbstractJobHandler::OperatorCallback callback);
+    void handleOperationRenameFiles(const quint64 windowId,
+                                    const QStringList &sources,
+                                    const QStringList &targets);
 
     bool handleOperationMkdir(const quint64 windowId,
                               const QUrl url);

@@ -46,6 +46,7 @@ public:
     void renameFilesByReplace(const QWidget *sender, const QList<QUrl> &urlList, const QPair<QString, QString> &replacePair);
     void renameFilesByAdd(const QWidget *sender, const QList<QUrl> &urlList, const QPair<QString, DFMBASE_NAMESPACE::AbstractJobHandler::FileNameAddFlag> &addPair);
     void renameFilesByCustom(const QWidget *sender, const QList<QUrl> &urlList, const QPair<QString, QString> &customPair);
+    void renameFilesByPlan(const QWidget *sender, const QList<QUrl> &sources, const QList<QUrl> &targets);
     void redoFiles(const FileView *view);
 
 private:

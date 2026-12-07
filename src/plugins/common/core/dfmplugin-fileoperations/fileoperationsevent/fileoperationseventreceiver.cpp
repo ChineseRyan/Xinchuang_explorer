@@ -1133,6 +1133,33 @@ void FileOperationsEventReceiver::handleOperationRenameFiles(const quint64 windo
     }
 }
 
+void FileOperationsEventReceiver::handleOperationRenameFiles(const quint64 windowId, const QStringList &sources, const QStringList &targets)
+{
+    if (sources.isEmpty() || sources.size() != targets.size())
+        return;
+
+    QMap<QUrl, QUrl> plan;
+    for (int i = 0; i < sources.size(); ++i)
+        plan.insert(QUrl(sources.at(i)), QUrl(targets.at(i)));
+
+    QMap<QUrl, QUrl> successUrls;
+    QString error;
+    DFMBASE_NAMESPACE::LocalFileHandler fileHandler;
+    bool ok = fileHandler.renameFilesBatch(plan, successUrls);
+    if (!ok)
+        error = fileHandler.errorString();
+
+    dpfSignalDispatcher->publish(DFMBASE_NAMESPACE::GlobalEventType::kRenameFileResult,
+                                 windowId, successUrls, ok, error);
+    if (!successUrls.isEmpty()) {
+        saveFileOperation(successUrls.values(), successUrls.keys(), GlobalEventType::kRenameFiles,
+                          successUrls.keys(), successUrls.values(), GlobalEventType::kRenameFiles);
+        for (const auto &source : successUrls.keys())
+            dpfSignalDispatcher->publish("dfmplugin_fileoperations", "signal_File_Rename",
+                                         source, successUrls.value(source));
+    }
+}
+
 bool FileOperationsEventReceiver::handleOperationMkdir(const quint64 windowId, const QUrl url)
 {
     return doMkdir(windowId, url, QVariant(), nullptr);
