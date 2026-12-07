@@ -18,6 +18,7 @@
 #include <QCheckBox>
 #include <QFileInfo>
 #include <QLabel>
+#include <QSpinBox>
 #include <QTableWidget>
 
 DFMBASE_USE_NAMESPACE
@@ -61,6 +62,7 @@ void RenameBar::reset() noexcept
     d->stepEdit->setText(QString { "1" });
     d->digitsEdit->setText(QString { "0" });
     d->positionCombo->setCurrentIndex(0);
+    d->insertPosSpin->setValue(0);
     d->previewEntries.clear();
     d->previewTable->setRowCount(0);
     d->statusLabel->clear();
@@ -187,9 +189,14 @@ void RenameBar::onAddOperationChanged(const int &index) noexcept
 
     const bool removeOperation { d->addOperation == RenameBarPrivate::AddOperation::kRemovePrefix
                                  || d->addOperation == RenameBarPrivate::AddOperation::kRemoveSuffix };
+    const bool insertOperation { d->addOperation == RenameBarPrivate::AddOperation::kInsert };
+    d->insertPosLabel->setVisible(insertOperation);
+    d->insertPosSpin->setVisible(insertOperation);
+
     QLineEdit *lineEdit { std::get<1>(d->addOperatorItems) };
     lineEdit->setValidator(removeOperation ? d->countValidator : nullptr);
     lineEdit->setPlaceholderText(removeOperation ? tr("字符数") : tr("Required"));
+    std::get<0>(d->addOperatorItems)->setText(removeOperation ? tr("字符数") : tr("文本"));
 
     d->updatePreview();
 }
@@ -350,6 +357,7 @@ void RenameBar::initConnect()
     QObject::connect(d->stepEdit, &QLineEdit::textChanged, this, &RenameBar::onPreviewDataChanged);
     QObject::connect(d->digitsEdit, &QLineEdit::textChanged, this, &RenameBar::onPreviewDataChanged);
     QObject::connect(d->positionCombo, static_cast<funcType>(&QComboBox::currentIndexChanged), this, &RenameBar::onPreviewDataChanged);
+    QObject::connect(d->insertPosSpin, static_cast<void (QSpinBox::*)(int)>(&QSpinBox::valueChanged), this, &RenameBar::onPreviewDataChanged);
     QObject::connect(d->undoBtn, &QPushButton::clicked, this, &RenameBar::onUndoClicked);
 
     QObject::connect(std::get<1>(d->customOPeratorItems), &QLineEdit::textChanged, this, &RenameBar::onCustomOperatorFileNameChanged);
