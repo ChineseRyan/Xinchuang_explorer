@@ -24,6 +24,7 @@
 #include <QProcess>
 #include <QTimer>
 #include <QRegularExpression>
+#include <QGuiApplication>
 
 #include <signal.h>
 #include <malloc.h>
@@ -301,11 +302,16 @@ int main(int argc, char *argv[])
 
     SingleApplication a(argc, argv);
 
+    // Keep the upstream application identity so translations and DConfig
+    // installed by the system dde-file-manager package keep working, even
+    // though this build is installed as `xinchuang-explorer`.
+    a.setApplicationName(QStringLiteral("dde-file-manager"));
     a.setOrganizationName(ORGANIZATION_NAME);
     a.loadTranslator();
-    a.setApplicationDisplayName(a.translate("Application", "File Manager"));
+    a.setApplicationDisplayName(QStringLiteral("信创explorer"));
     a.setApplicationVersion(BUILD_VERSION);
-    a.setProductIcon(QIcon::fromTheme("dde-file-manager"));
+    a.setProductIcon(QIcon::fromTheme(QStringLiteral("xinchuang-explorer")));
+    QGuiApplication::setDesktopFileName(QStringLiteral("xinchuang-explorer"));
     a.setApplicationAcknowledgementPage("https://www.deepin.org/acknowledgments/" + qApp->applicationName());
     a.setApplicationDescription(a.translate("Application", "File Manager is a powerful and "
                                                            "easy-to-use file management tool, "
@@ -333,7 +339,9 @@ int main(int argc, char *argv[])
         return a.exec();
     }
 
-    const QString &uniqueKey = a.applicationName();
+    // Separate single-instance key so this build can run alongside the
+    // system file manager (which keeps the upstream key).
+    const QString uniqueKey = QStringLiteral("xinchuang-explorer");
 
     bool isSingleInstance = true;
 

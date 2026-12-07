@@ -1,0 +1,22 @@
+[Desktop Entry]
+Actions=new-window;
+Categories=Utility;FileManager;
+Comment=基于 dde-file-manager 的改进版文件管理器
+Comment[zh_CN]=基于 dde-file-manager 的改进版文件管理器
+Exec=xinchuang-explorer %U
+GenericName=File Manager
+GenericName[zh_CN]=文件管理器
+Icon=xinchuang-explorer
+Keywords=file;manager;explorer;文件;管理;
+MimeType=inode/directory;
+Name=信创explorer
+Name[zh_CN]=信创explorer
+StartupNotify=true
+Terminal=false
+Type=Application
+Version=1.0
+
+[Desktop Action new-window]
+Exec=xinchuang-explorer --new-window
+Name=New Window
+Name[zh_CN]=新建窗口
