@@ -15,6 +15,7 @@
 #include <dfm-base/base/schemefactory.h>
 #include <dfm-base/base/standardpaths.h>
 #include <dfm-base/utils/universalutils.h>
+#include <dfm-base/utils/navigationhistorymanager.h>
 #include <dfm-base/widgets/filemanagerwindowsmanager.h>
 #include <dfm-framework/event/event.h>
 
@@ -150,6 +151,9 @@ void WorkspaceWidget::openNewTab(const QUrl &url, bool activate)
         WorkspaceEventCaller::sendChangeCurrentUrl(windowID, targetUrl);
     } else if (Tab *tab = tabBar->tabAt(index)) {
         tab->setCurrentUrl(targetUrl);
+        // A background tab never changes the window url, so the titlebar
+        // history hook would miss it; record it here.
+        NavigationHistoryManager::instance()->addUrl(targetUrl);
     }
 }
 
