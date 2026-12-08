@@ -59,8 +59,16 @@ SideBarItem *createHistoryItem(const QUrl &url)
             name = url.scheme();
     }
 
-    auto *item = new SideBarItem(QIcon::fromTheme(QStringLiteral("folder")), name,
-                                 DefaultGroup::kHistory, url);
+    QIcon icon;
+    if (url.isLocalFile()) {
+        const QString iconName { SystemPathUtil::instance()->systemPathIconNameByPath(url.toLocalFile()) };
+        if (!iconName.isEmpty())
+            icon = QIcon::fromTheme(iconName);
+    }
+    if (icon.isNull())
+        icon = QIcon::fromTheme(QStringLiteral("folder"));
+
+    auto *item = new SideBarItem(icon, name, DefaultGroup::kHistory, url);
     item->setToolTip(url.isLocalFile() ? QDir::toNativeSeparators(url.toLocalFile()) : url.toString());
     item->setFlags(Qt::ItemIsSelectable | Qt::ItemIsEnabled);
     return item;
