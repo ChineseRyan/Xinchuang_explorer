@@ -64,6 +64,12 @@ sudo apt-get -f install   # 如有缺失依赖
 sudo dpkg -r xinchuang-explorer
 ```
 
+### 维护脚本
+
+- `prerm`：在 `upgrade` / `remove` 时向所有正在运行的 `xinchuang-explorer` 进程发送 SIGTERM（1 秒后对残留进程 SIGKILL）。应用有常驻后台进程（`dfm.headless` 默认开启）并占用单实例 socket，不先停掉旧进程，重装后启动的仍是旧实例。SIGTERM 同时会阻止其再拉起新的后台进程。
+- `postinst`：刷新 desktop 数据库与图标缓存（工具存在时）。
+- 注意：升级时会关闭正在运行的窗口（会话可恢复），正在进行的文件操作会被中断。
+
 ## 默认文件管理器开关（待实现）
 
 计划在设置对话框中加入一个可逆开关：

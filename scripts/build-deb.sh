@@ -77,6 +77,56 @@ echo "==> 剥离调试符号"
 find "$PKG" -type f \( -name "*.so*" -o -path "$PKG/usr/bin/*" \) -exec strip --strip-unneeded {} +
 
 echo "==> 生成 DEBIAN 元数据"
+
+# 升级/卸载前停掉旧实例：应用有常驻后台进程（dfm.headless 默认开启），
+# 它占着单实例 socket，不杀掉的话下次启动只是把请求转给旧进程，
+# 用户看到的就是“安装成功但应用没更新”。
+cat > "$PKG/DEBIAN/prerm" <<'PRERM'
+#!/bin/sh
+set -e
+
+stop_instances()
+{
+    sig="$1"
+    for exe in /proc/[0-9]*/exe; do
+        target=$(readlink "$exe" 2>/dev/null) || continue
+        target=${target% (deleted)}
+        [ "$target" = "/usr/bin/xinchuang-explorer" ] || continue
+        pid=${exe#/proc/}
+        pid=${pid%/exe}
+        kill "-$sig" "$pid" 2>/dev/null || true
+    done
+}
+
+case "$1" in
+    upgrade|remove)
+        # SIGTERM 让应用正常退出，且不会再拉起新的后台进程。
+        stop_instances TERM
+        sleep 1
+        stop_instances KILL
+        ;;
+esac
+
+exit 0
+PRERM
+chmod 0755 "$PKG/DEBIAN/prerm"
+
+cat > "$PKG/DEBIAN/postinst" <<'POSTINST'
+#!/bin/sh
+set -e
+
+if command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database -q /usr/share/applications || true
+fi
+
+if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+    gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || true
+fi
+
+exit 0
+POSTINST
+chmod 0755 "$PKG/DEBIAN/postinst"
+
 INSTALLED_SIZE="$(du -sk "$PKG" | cut -f1)"
 cat > "$PKG/DEBIAN/control" <<EOF
 Package: $PKG_NAME

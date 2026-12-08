@@ -78,7 +78,7 @@ sudo dpkg -i dist/xinchuang-explorer_0.1.0_amd64.deb
 sudo apt-get -f install   # 如有缺失依赖
 ```
 
-安装后从启动器打开「信创explorer」，或运行 `xinchuang-explorer`。
+安装后从启动器打开「信创explorer」，或运行 `xinchuang-explorer`。重装/升级会自动停掉正在运行的旧实例，不需要先卸载。
 
 - 与系统自带的文件管理器**并存**，不覆盖系统文件。
 - 设置对话框中可切换是否作为默认文件管理器。
