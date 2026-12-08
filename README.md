@@ -96,5 +96,6 @@ GPL-3.0-or-later。本项目基于 UnionTech / Deepin 的 `dde-file-manager`，�
 
 ## 致谢
 
-- [dde-file-manager](https://github.com/linuxdeepin/dde-file-manager) 与 Deepin / UnionTech
+- **统信 UOS / UnionTech**：上游 `dde-file-manager` 的开发者与维护者；本项目的源码基线来自统信 UOS 仓库的 6.0.58.91
+- [dde-file-manager](https://github.com/linuxdeepin/dde-file-manager) 与 Deepin 社区
 - 交互设计参考 Windows 资源管理器及第三方文件管理器：Total Commander、Directory Opus、XYplorer、Everything、Files 等
