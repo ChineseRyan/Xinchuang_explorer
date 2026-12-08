@@ -7,6 +7,7 @@
 #include <dfm-base/dfm_global_defines.h>
 #include <dfm-base/utils/universalutils.h>
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -45,6 +46,12 @@ NavigationHistoryManager::NavigationHistoryManager(QObject *parent)
     : QObject(parent)
 {
     load();
+
+    // Flush the in-memory list on shutdown as well: the deb upgrade path sends
+    // SIGTERM to running instances, and this keeps the history intact even if
+    // the file on disk was removed or overwritten by another process.
+    if (auto *app = QCoreApplication::instance())
+        connect(app, &QCoreApplication::aboutToQuit, this, [this] { save(); });
 }
 
 QList<QUrl> NavigationHistoryManager::history() const
