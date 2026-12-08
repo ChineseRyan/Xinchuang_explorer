@@ -7,6 +7,7 @@
 #include "events/titlebareventcaller.h"
 
 #include <dfm-base/base/device/deviceproxymanager.h>
+#include <dfm-base/utils/navigationhistorymanager.h>
 
 #include <dfm-framework/event/event.h>
 #include <dfm-base/utils/networkutils.h>
@@ -117,6 +118,7 @@ void NavWidget::onDevUnmounted(const QString &id, const QString &oldMpt)
     if (!mpt.isEmpty()) {
         for (auto stack : d->allNavStacks)
             stack->removeUrl(mpt);
+        dfmbase::NavigationHistoryManager::instance()->removeUrl(mpt);
 
         d->updateBackForwardButtonsState();
     }

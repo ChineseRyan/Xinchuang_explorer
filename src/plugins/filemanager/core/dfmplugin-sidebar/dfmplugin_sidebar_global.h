@@ -26,6 +26,7 @@ DFM_LOG_USE_CATEGORY(DPSIDEBAR_NAMESPACE)
 
 namespace DefaultGroup {
 inline constexpr char kCommon[] { "Group_Common" };
+inline constexpr char kHistory[] { "Group_History" };
 inline constexpr char kDevice[] { "Group_Device" };
 inline constexpr char kNetwork[] { "Group_Network" };
 inline constexpr char kTag[] { "Group_Tag" };

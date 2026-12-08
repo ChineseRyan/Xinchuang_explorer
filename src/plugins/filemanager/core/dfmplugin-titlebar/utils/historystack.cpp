@@ -10,6 +10,7 @@
 #include <dfm-base/utils/universalutils.h>
 #include <dfm-base/utils/fileutils.h>
 #include <dfm-base/utils/networkutils.h>
+#include <dfm-base/utils/navigationhistorymanager.h>
 
 #include <dfm-io/dfile.h>
 
@@ -44,6 +45,10 @@ void HistoryStack::append(const QUrl &url)
         list.takeFirst();
         list.append(url);
     }
+
+    // Only real navigations reach this point: back/forward and tab switches
+    // are filtered by the duplicate check above.
+    NavigationHistoryManager::instance()->addUrl(url);
 }
 
 QUrl HistoryStack::back()

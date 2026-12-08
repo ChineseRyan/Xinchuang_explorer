@@ -58,6 +58,9 @@ private:
     void initConnect();
     void clearSettingPanel();
     void initSettingPannel();
+    void showHistoryContextMenu(SideBarItem *item, const QPoint &globalPos);
+
+    static void syncHistoryItems();
 
 private:
     SideBarView *sidebarView { nullptr };

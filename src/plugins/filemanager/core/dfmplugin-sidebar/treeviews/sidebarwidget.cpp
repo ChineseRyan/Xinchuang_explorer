@@ -21,8 +21,13 @@
 #include <dfm-base/base/application/settings.h>
 #include <dfm-base/base/application/application.h>
 #include <dfm-base/utils/dialogmanager.h>
+#include <dfm-base/utils/navigationhistorymanager.h>
+
+#include <DMenu>
 
 #include <QApplication>
+#include <QDir>
+#include <QFileInfo>
 #include <QVBoxLayout>
 #include <QScrollBar>
 #include <QThread>
@@ -33,6 +38,34 @@
 
 using namespace dfmplugin_sidebar;
 DFMBASE_USE_NAMESPACE
+
+namespace {
+SideBarItem *createHistoryItem(const QUrl &url)
+{
+    QString name;
+    if (url.isLocalFile()) {
+        const QString path { url.toLocalFile() };
+        name = QFileInfo(path).fileName();
+        if (name.isEmpty())
+            name = path;
+    } else {
+        QString path { url.path() };
+        while (path.size() > 1 && path.endsWith('/'))
+            path.chop(1);
+        name = path.section('/', -1);
+        if (name.isEmpty())
+            name = url.host();
+        if (name.isEmpty())
+            name = url.scheme();
+    }
+
+    auto *item = new SideBarItem(QIcon::fromTheme(QStringLiteral("folder")), name,
+                                 DefaultGroup::kHistory, url);
+    item->setToolTip(url.isLocalFile() ? QDir::toNativeSeparators(url.toLocalFile()) : url.toString());
+    item->setFlags(Qt::ItemIsSelectable | Qt::ItemIsEnabled);
+    return item;
+}
+}   // namespace
 
 QSharedPointer<SideBarModel> SideBarWidget::kSidebarModelIns { nullptr };
 
@@ -306,7 +339,37 @@ void SideBarWidget::customContextMenuCall(const QPoint &pos)
     // 相对坐标转全局坐标
     const QPoint &globalPos = sidebarView->mapToGlobal(pos);
 
+    if (item->group() == DefaultGroup::kHistory) {
+        showHistoryContextMenu(item, globalPos);
+        return;
+    }
+
     SideBarManager::instance()->runContextMenu(item, SideBarHelper::windowId(this), globalPos);
+}
+
+void SideBarWidget::showHistoryContextMenu(SideBarItem *item, const QPoint &globalPos)
+{
+    DMenu menu;
+    const quint64 winId { SideBarHelper::windowId(this) };
+
+    if (!dynamic_cast<SideBarItemSeparator *>(item)) {
+        const QUrl url { item->url() };
+        menu.addAction(tr("在新标签页打开"), [winId, url]() {
+            SideBarEventCaller::sendOpenTab(winId, url);
+        });
+        menu.addAction(tr("在新窗口打开"), [url]() {
+            SideBarEventCaller::sendOpenWindow(url);
+        });
+        menu.addSeparator();
+        menu.addAction(tr("从历史记录中移除"), [url]() {
+            NavigationHistoryManager::instance()->removeUrl(url);
+        });
+    }
+
+    menu.addAction(tr("清空历史记录"), []() {
+        NavigationHistoryManager::instance()->clear();
+    });
+    menu.exec(globalPos);
 }
 
 void SideBarWidget::onItemRenamed(const QModelIndex &index, const QString &newName)
@@ -363,6 +426,7 @@ void SideBarWidget::initializeUi()
 void SideBarWidget::initDefaultModel()
 {
     currentGroups << DefaultGroup::kCommon
+                  << DefaultGroup::kHistory
                   << DefaultGroup::kDevice
                   << DefaultGroup::kNetwork
                   << DefaultGroup::kTag
@@ -370,6 +434,7 @@ void SideBarWidget::initDefaultModel()
                   << DefaultGroup::kNotExistedGroup;
 
     groupDisplayName.insert(DefaultGroup::kCommon, tr("Quick access"));
+    groupDisplayName.insert(DefaultGroup::kHistory, tr("历史记录"));
     groupDisplayName.insert(DefaultGroup::kDevice, tr("Partitions"));
     groupDisplayName.insert(DefaultGroup::kNetwork, tr("Network"));
     groupDisplayName.insert(DefaultGroup::kTag, tr("Tag"));
@@ -383,7 +448,33 @@ void SideBarWidget::initDefaultModel()
         addItem(item);
     }
 
+    syncHistoryItems();
+    connect(NavigationHistoryManager::instance(), &NavigationHistoryManager::historyChanged,
+            kSidebarModelIns.data(), [] { SideBarWidget::syncHistoryItems(); });
+
     sidebarView->updateSeparatorVisibleState();
+}
+
+void SideBarWidget::syncHistoryItems()
+{
+    if (!kSidebarModelIns)
+        return;
+
+    SideBarItemSeparator *historyGroup { nullptr };
+    for (auto *group : kSidebarModelIns->groupItems()) {
+        if (group && group->group() == DefaultGroup::kHistory) {
+            historyGroup = group;
+            break;
+        }
+    }
+    if (!historyGroup)
+        return;
+
+    const QList<QUrl> urls { NavigationHistoryManager::instance()->history() };
+    while (historyGroup->rowCount() > 0)
+        historyGroup->removeRow(0);
+    for (int i = urls.size() - 1; i >= 0; --i)
+        historyGroup->insertRow(0, createHistoryItem(urls.at(i)));
 }
 
 void SideBarWidget::initConnect()
