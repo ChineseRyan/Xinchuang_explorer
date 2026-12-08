@@ -127,13 +127,17 @@ void NavigationHistoryManager::load()
     if (!file.open(QIODevice::ReadOnly))
         return;
 
-    const QJsonDocument doc { QJsonDocument::fromJson(file.readAll()) };
+    const QJsonDocument doc = QJsonDocument::fromJson(file.readAll());
     if (!doc.isArray())
         return;
 
-    const QJsonArray array { doc.array() };
-    for (const QJsonValue &value : array) {
-        const QUrl url { value.toString() };
+    // Note: use copy initialization, not braces. QJsonArray has an
+    // initializer_list<QJsonValue> constructor and QJsonArray converts to
+    // QJsonValue, so `QJsonArray array { doc.array() }` would wrap the whole
+    // array as a single element instead of copying it.
+    const QJsonArray array = doc.array();
+    for (int i = 0; i < array.size(); ++i) {
+        const QUrl url { array.at(i).toString() };
         if (!isRecordableUrl(url))
             continue;
 

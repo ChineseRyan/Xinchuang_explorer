@@ -478,7 +478,7 @@ void SideBarWidget::syncHistoryItems()
     if (!historyGroup)
         return;
 
-    const QList<QUrl> urls { NavigationHistoryManager::instance()->history() };
+    const QList<QUrl> urls = NavigationHistoryManager::instance()->history();
     while (historyGroup->rowCount() > 0)
         historyGroup->removeRow(0);
     for (int i = urls.size() - 1; i >= 0; --i)
