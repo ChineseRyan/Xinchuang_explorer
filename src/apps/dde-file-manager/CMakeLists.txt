@@ -30,6 +30,8 @@ find_package(Dtk COMPONENTS Widget REQUIRED)
 
 add_executable(${PROJECT_NAME} ${SRCS})
 
+target_compile_definitions(${PROJECT_NAME} PRIVATE XINCHUANG_VERSION="${XINCHUANG_VERSION}")
+
 target_include_directories(${PROJECT_NAME} 
     PRIVATE
     ${CMAKE_CURRENT_BINARY_DIR}

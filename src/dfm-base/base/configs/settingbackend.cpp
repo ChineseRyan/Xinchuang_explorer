@@ -20,6 +20,7 @@ using namespace dfmbase;
 #define LV2_GROUP_OPEN_ACTION "00_base.00_open_action"
 #define LV2_GROUP_NEW_TAB_WINDOWS "00_base.01_new_tab_windows"
 #define LV2_GROUP_FILES_AND_FOLDERS "00_base.02_files_and_folders"
+#define LV2_GROUP_DEFAULT_APP "00_base.03_default_application"
 
 #define TOP_GROUP_WORKSPACE "02_workspace"
 #define LV2_GROUP_VIEW "02_workspace.00_view"
@@ -306,6 +307,14 @@ void SettingBackend::initBasicSettingConfig()
     ins->addCheckBoxConfig(LV2_GROUP_FILES_AND_FOLDERS ".02_mixed_sort",
                            tr("Mix sorting of files and folders"),
                            false);
+
+    // base / default_application
+    ins->addGroup(LV2_GROUP_DEFAULT_APP, tr("Default application"));
+    ins->addConfig(LV2_GROUP_DEFAULT_APP ".00_set_as_default_file_manager",
+                   { { "key", "00_set_as_default_file_manager" },
+                     { "text", tr("Use 信创explorer as the default file manager") },
+                     { "type", "defaultManagerCheckBox" },
+                     { "default", false } });
 }
 
 void SettingBackend::initWorkspaceSettingConfig()

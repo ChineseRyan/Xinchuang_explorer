@@ -29,6 +29,7 @@ cmake -S "$ROOT" -B "$BUILD_DIR" \
     -DLIB_INSTALL_DIR="$LIB_DIR" \
     -DDFM_PLUGIN_DIR="$PLUGIN_DIR" \
     -DCMAKE_INSTALL_RPATH="$LIB_DIR" \
+    -DXINCHUANG_VERSION="$VERSION" \
     -DBUILD_DOCS=OFF
 
 echo "==> 编译（-j${JOBS}）"

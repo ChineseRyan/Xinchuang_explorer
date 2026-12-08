@@ -3,6 +3,11 @@ cmake_minimum_required(VERSION 3.10)
 project(filemanager)
 set(CMAKE_CXX_STANDARD 17)
 
+# 信创explorer 自己的版本号（与上游 dde-file-manager 版本无关）
+if(NOT DEFINED XINCHUANG_VERSION)
+    set(XINCHUANG_VERSION "0.1.0")
+endif()
+
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)

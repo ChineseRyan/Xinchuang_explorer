@@ -15,6 +15,7 @@
 
 #include <dfm-framework/dpf.h>
 
+#include <DAboutDialog>
 #include <DApplicationSettings>
 #include <DSysInfo>
 
@@ -309,15 +310,19 @@ int main(int argc, char *argv[])
     a.setOrganizationName(ORGANIZATION_NAME);
     a.loadTranslator();
     a.setApplicationDisplayName(QStringLiteral("信创explorer"));
-    a.setApplicationVersion(BUILD_VERSION);
+    a.setApplicationVersion(QStringLiteral(XINCHUANG_VERSION));
     a.setProductIcon(QIcon::fromTheme(QStringLiteral("xinchuang-explorer")));
     QGuiApplication::setDesktopFileName(QStringLiteral("xinchuang-explorer"));
-    a.setApplicationAcknowledgementPage("https://www.deepin.org/acknowledgments/" + qApp->applicationName());
-    a.setApplicationDescription(a.translate("Application", "File Manager is a powerful and "
-                                                           "easy-to-use file management tool, "
-                                                           "featured with searching, copying, "
-                                                           "trash, compression/decompression, file property "
-                                                           "and other useful functions."));
+    a.setApplicationHomePage(QStringLiteral("https://www.xiaohongshu.com/user/profile/63c200200000000027028222"));
+    a.setApplicationAcknowledgementPage(QStringLiteral("https://github.com/ChineseRyan/Xinchuang_explorer"));
+    a.setApplicationDescription(QStringLiteral("信创explorer：面向 UOS 办公用户的改进版文件管理器，"
+                                               "基于 dde-file-manager 源码，重点改进标签页交互与批量重命名。"));
+
+    if (auto about = a.aboutDialog()) {
+        about->setWebsiteName(QStringLiteral("小红书"));
+        about->setWebsiteLink(QStringLiteral("https://www.xiaohongshu.com/user/profile/63c200200000000027028222"));
+        about->setAcknowledgementVisible(false);
+    }
     a.setAttribute(Qt::AA_UseHighDpiPixmaps);
     DPF_NAMESPACE::backtrace::installStackTraceHandler();
 
