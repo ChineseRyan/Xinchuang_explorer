@@ -318,11 +318,17 @@ int main(int argc, char *argv[])
     a.setApplicationDescription(QStringLiteral("信创explorer：面向 UOS 办公用户的改进版文件管理器，"
                                                "基于 dde-file-manager 源码，重点改进标签页交互与批量重命名。"));
 
-    if (auto about = a.aboutDialog()) {
-        about->setWebsiteName(QStringLiteral("小红书"));
-        about->setWebsiteLink(QStringLiteral("https://www.xiaohongshu.com/user/profile/63c200200000000027028222"));
-        about->setAcknowledgementVisible(false);
-    }
+    // DAboutDialog does not read the homepage from DApplication, so build it explicitly.
+    auto about = new DAboutDialog;
+    about->setProductIcon(QIcon::fromTheme(QStringLiteral("xinchuang-explorer")));
+    about->setProductName(QStringLiteral("信创explorer"));
+    about->setVersion(QStringLiteral(XINCHUANG_VERSION));
+    about->setDescription(QStringLiteral("信创explorer：面向 UOS 办公用户的改进版文件管理器，"
+                                        "基于 dde-file-manager 源码，重点改进标签页交互与批量重命名。"));
+    about->setWebsiteName(QStringLiteral("小红书"));
+    about->setWebsiteLink(QStringLiteral("https://www.xiaohongshu.com/user/profile/63c200200000000027028222"));
+    about->setAcknowledgementVisible(false);
+    a.setAboutDialog(about);
     a.setAttribute(Qt::AA_UseHighDpiPixmaps);
     DPF_NAMESPACE::backtrace::installStackTraceHandler();
 

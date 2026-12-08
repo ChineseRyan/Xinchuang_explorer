@@ -309,10 +309,10 @@ void SettingBackend::initBasicSettingConfig()
                            false);
 
     // base / default_application
-    ins->addGroup(LV2_GROUP_DEFAULT_APP, tr("Default application"));
+    ins->addGroup(LV2_GROUP_DEFAULT_APP, tr("默认应用"));
     ins->addConfig(LV2_GROUP_DEFAULT_APP ".00_set_as_default_file_manager",
                    { { "key", "00_set_as_default_file_manager" },
-                     { "text", tr("Use 信创explorer as the default file manager") },
+                     { "text", tr("使用 信创explorer 作为默认文件管理器") },
                      { "type", "defaultManagerCheckBox" },
                      { "default", false } });
 }
